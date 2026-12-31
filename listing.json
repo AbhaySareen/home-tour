@@ -1,0 +1,80 @@
+{
+ "status": "For sale",
+ "address": "12 Sample Lane",
+ "price": "$689,000",
+ "beds": "4",
+ "baths": "2.5",
+ "sqft": "1,850",
+ "company": "Sample Realty",
+ "agent": "Alex Sample",
+ "phone": "(555) 010-0100",
+ "open": "Sunday 1 to 3 PM",
+ "logo": null,
+ "asp": 0.75,
+ "rooms": [
+  {
+   "name": "Living room",
+   "floor": 1,
+   "x": 0.04,
+   "y": 0.08,
+   "w": 0.5,
+   "h": 0.5
+  },
+  {
+   "name": "Kitchen",
+   "floor": 1,
+   "x": 0.56,
+   "y": 0.08,
+   "w": 0.4,
+   "h": 0.38
+  },
+  {
+   "name": "Dining room",
+   "floor": 1,
+   "x": 0.56,
+   "y": 0.48,
+   "w": 0.4,
+   "h": 0.44
+  },
+  {
+   "name": "Entry",
+   "floor": 1,
+   "x": 0.04,
+   "y": 0.6,
+   "w": 0.5,
+   "h": 0.32
+  },
+  {
+   "name": "Primary bedroom",
+   "floor": 2,
+   "x": 0.04,
+   "y": 0.08,
+   "w": 0.46,
+   "h": 0.5
+  },
+  {
+   "name": "Bedroom 2",
+   "floor": 2,
+   "x": 0.52,
+   "y": 0.08,
+   "w": 0.44,
+   "h": 0.4
+  },
+  {
+   "name": "Bedroom 3",
+   "floor": 2,
+   "x": 0.52,
+   "y": 0.5,
+   "w": 0.44,
+   "h": 0.42
+  },
+  {
+   "name": "Bath",
+   "floor": 2,
+   "x": 0.04,
+   "y": 0.6,
+   "w": 0.46,
+   "h": 0.32
+  }
+ ]
+}
