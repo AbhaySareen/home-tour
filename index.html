@@ -1,16 +1,75 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home tour</title>
-<style>:root{--ink:#16181d;--mute:#5a6170;--hot:#b4530a}*{box-sizing:border-box}body{margin:0;background:#f5f2ec;color:var(--ink);font:17px/1.45 system-ui,"Segoe UI",Arial,sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 48px}
-.tag{display:inline-block;background:var(--ink);color:#fff;font-weight:700;padding:4px 12px;border-radius:99px;font-size:14px;letter-spacing:.04em;text-transform:uppercase}h1{font-size:30px;line-height:1.15;margin:12px 0 2px}h2{font-size:20px;margin:0 0 8px}.price{font-size:24px;font-weight:700;color:var(--hot);margin:0 0 14px}p{margin:0 0 10px;color:var(--mute)}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.facts div{background:#fff;border-radius:12px;padding:12px 8px;text-align:center}.facts b{display:block;font-size:22px}.facts span{font-size:14px;color:var(--mute)}
-.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px}canvas{width:100%;display:block;touch-action:pan-y;border-radius:10px;background:#eef0f4}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-button,a.btn{font:inherit;font-weight:600;min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid #cfd3db;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}a.btn{background:var(--hot);color:#fff;border-color:var(--hot)}:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
-.agent{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.agent img{max-width:110px;max-height:70px}#say{min-height:24px;font-weight:600;color:var(--ink)}[hidden]{display:none!important}</style></head><body><main>
-<span class="tag" id="status"></span><h1 id="address"></h1><p class="price" id="price"></p><div class="facts" id="facts"></div>
-<div class="card" id="roomsCard"><h2>What's where</h2><p>Drag the model to turn it. Tap a room to find it.</p><canvas id="m" width="1000" height="640" aria-label="Turning model of the rooms"></canvas><div class="chips" id="chips"></div><p id="say" role="status"></p></div>
-<div class="card" id="openCard"><h2>Next open house</h2><p id="open" style="color:var(--ink);font-size:20px;font-weight:600;margin:0"></p></div>
-<div class="card" id="agentCard"><h2>Contact</h2><div class="agent"><img id="logo" alt="" hidden><div><b id="company"></b><p id="agent" style="margin:0"></p></div></div><p style="margin-top:12px"><a class="btn" id="call">Call</a></p></div>
-<p style="font-size:14px;text-align:center">Sample listing for a demo. Not a real home or agent.</p></main><script>
-const FONT = 'Arial, Helvetica, sans-serif';
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#2338d6"><title>Home tour</title>
+<link rel="preload" href="gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Gabarito;src:url(gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--blue:#2338d6;--yolk:#ffd23f;--sun:#ffc531;--ink:#14120e;--paper:#fff3d9;--plum:#8a1674;--pink:#ffb3dd;--pine:#0b6b58;--mint:#b8ffd9;--in:.8s cubic-bezier(.2,.75,.2,1)}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,system-ui,sans-serif;font-weight:900;line-height:.95;margin:0;text-wrap:balance;letter-spacing:-.02em}p{margin:0;text-wrap:pretty}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 20px;border:0;border-radius:999px;background:var(--ink);color:#fff;cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .18s ease-out,background .18s}
+button:active,.btn:active{transform:scale(.96)}.go{background:var(--sun);color:var(--ink)}:focus-visible{outline:3px solid var(--sun);outline-offset:3px}[hidden]{display:none!important}
+.top{position:fixed;z-index:9;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) max(16px,3vw) 12px}
+.tag{background:var(--ink);color:#fff;font:800 15px/1 Gabarito,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:14px 16px;border-radius:999px}
+
+.scene{position:relative;height:calc(100svh + 4*80svh)}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;contain:paint;background:var(--blue);color:#fff}
+.word{position:absolute;inset:11svh 0 auto;text-align:center;font-size:min(46vw,50svh);letter-spacing:-.06em;line-height:.8;color:var(--yolk);white-space:nowrap}
+.pic{position:absolute;inset:0}.shot{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}.shot.ok{opacity:1}
+.stage::after{content:"";position:absolute;inset:auto 0 0;height:46svh;background:linear-gradient(#0000,#070a1ccc 55%,#070a1cf2);pointer-events:none}
+.caps{position:absolute;z-index:3;left:max(18px,4vw);right:64px;bottom:max(22px,4svh);display:grid;align-items:end}
+.step{grid-area:1/1;display:grid;gap:8px;max-width:34rem;opacity:0;transform:translateY(18px);transition:opacity .22s ease-in,transform .22s ease-in;visibility:hidden}
+.step.now{opacity:1;transform:none;visibility:visible;transition:opacity var(--in) .12s,transform var(--in) .12s}
+.step h1,.step h2{font-size:clamp(38px,9.5vw,76px)}.step p{font-size:clamp(18px,4.6vw,24px);font-weight:600;color:#e7ebff}.step p b{color:var(--yolk);font-weight:800}
+.dots{position:absolute;z-index:3;right:max(18px,3vw);bottom:max(26px,4.4svh);display:grid;gap:9px}.dots i{width:9px;height:9px;border-radius:50%;background:#fff6;transition:background .3s,height .3s}.dots i.on{background:var(--yolk);height:26px;border-radius:9px}
+.hint{position:absolute;z-index:3;left:50%;bottom:8px;translate:-50%;font:700 13px/1 Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fffb;transition:opacity .3s}.moved .hint{opacity:0}
+
+.band{scroll-margin-top:60px;padding:clamp(64px,12vw,130px) max(18px,5vw)}.wrap{max-width:1080px;margin:auto}
+.kick{font:800 15px/1 Gabarito,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px;opacity:.75}
+.big{font-size:clamp(54px,15vw,170px);letter-spacing:-.05em;line-height:.84}
+.lead{font-size:clamp(19px,4.6vw,24px);font-weight:600;max-width:34rem;margin-top:18px}
+.rise{opacity:0;transform:translateY(34px);transition:opacity var(--in),transform var(--in)}.rise.in{opacity:1;transform:none}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:34px}.facts div{background:var(--ink);color:var(--paper);border-radius:22px;padding:22px 10px;text-align:center}.facts b{display:block;font:900 clamp(34px,9vw,72px)/1 Gabarito,sans-serif;color:var(--sun)}.facts span{font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.where{display:grid;gap:26px;margin-top:34px}@media(min-width:900px){.where{grid-template-columns:1.25fr 1fr;align-items:center}}
+#m{width:100%;display:block;touch-action:pan-y;border-radius:28px;background:var(--ink);cursor:grab}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.chips button[aria-pressed=true]{background:var(--ink);color:var(--sun)}
+#say{min-height:28px;margin-top:14px;font-weight:700}
+.open{background:var(--plum);color:#fff}.open .big{color:var(--pink)}.open .lead{color:#ffe6f4}
+.call{background:var(--pine);color:#fff}.call .big{color:var(--mint)}.who{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:26px 0}.who img{max-width:120px;max-height:76px;background:#fff;border-radius:14px;padding:8px}.who b{font:800 24px/1.1 Gabarito,sans-serif;display:block}
+.call .btn{font-size:22px;min-height:64px;padding:14px 30px}
+footer{background:var(--ink);color:#cfc8b6;text-align:center;padding:26px 18px calc(26px + env(safe-area-inset-bottom));font-size:15px}
+@media(min-width:900px){.word{font-size:min(30vw,62svh);inset:7svh 0 auto}.caps{bottom:5svh}.step{max-width:none}.step h1,.step h2{font-size:clamp(40px,4.4vw,64px)}.stage::after{height:34svh;background:linear-gradient(#0000,#070a1ce6 60%,#070a1cf7)}}
+@media(prefers-reduced-motion:reduce){.rise,.step{transition:none}.rise{opacity:1;transform:none}}
+</style></head><body>
+<header class="top"><span class="tag" id="status">For sale</span><a class="btn go" id="callTop" href="#contact">Contact</a></header>
+<main>
+<section class="scene" id="hero" aria-label="The home">
+ <div class="stage"><div class="word" id="word" aria-hidden="true"></div><div class="pic" id="pic"></div>
+  <div class="caps">
+   <div class="step now"><h1 id="address">&nbsp;</h1><p><b id="price"></b> <span id="statusLine"></span></p></div>
+   <div class="step"><h2 id="bedline"></h2><p id="sqline"></p></div>
+   <div class="step"><h2>Every room, from the sidewalk</h2><p>The front of the house shows you what's behind it.</p></div>
+   <div class="step"><h2>Come see it</h2><p>Open house <b id="openline"></b></p></div>
+  </div>
+  <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div><span class="hint" aria-hidden="true">Scroll</span>
+ </div>
+</section>
+
+<section class="band" id="inside"><div class="wrap">
+ <p class="kick rise">The home</p><h2 class="big rise">What's where</h2><p class="lead rise">Drag the model to turn it. Tap a room to find it.</p>
+ <div class="facts rise" id="facts"></div>
+ <div class="where rise"><canvas id="m" width="1200" height="900" aria-label="Turning model of the rooms"></canvas><div><div class="chips" id="chips"></div><p id="say" role="status"></p></div></div>
+</div></section>
+
+<section class="band open" id="open"><div class="wrap"><p class="kick rise">Next open house</p><h2 class="big rise" id="openBig"></h2><p class="lead rise" id="openRest"></p><p class="rise" style="margin-top:26px"><a class="btn go" href="#contact">Book a visit</a></p></div></section>
+
+<section class="band call" id="contact"><div class="wrap"><p class="kick rise">Contact</p><h2 class="big rise">Say hello</h2>
+ <div class="who rise"><img id="logo" alt="" hidden><div><b id="company"></b><span id="agent"></span></div></div><a class="btn go rise" id="call">Call</a></div></section>
+</main>
+<footer>Sample listing for a demo. Not a real home or agent.</footer>
+<script src="light.js"></script>
+<script>
+const FONT = 'Gabarito, Arial, sans-serif';
   function plan3d(c, [x, y, X, Y], rooms, ang, hi, P, asp = .75, ink = '#fff') { if (!rooms || !rooms.length) return; const floors = [...new Set(rooms.map(r => +r.floor || 1))].sort(), GZ = .42, WH = .09, ca = Math.cos(ang), sa = Math.sin(ang);
     const zmax = (floors.length - 1) * GZ + WH, sc = Math.min((X - x) / 1.3, (Y - y) / (.68 + zmax)), ox = (x + X) / 2, oy = (y + Y) / 2 + zmax * sc / 2;
     const pt = (u, v, z) => { const a = u - .5, b = (v - .5) * asp; return [ox + (a * ca - b * sa) * sc, oy + ((a * sa + b * ca) * .5 - z) * sc]; }, far = r => (r.x + r.w / 2 - .5) * sa + (r.y + r.h / 2 - .5) * asp * ca;
@@ -21,14 +80,41 @@ const FONT = 'Arial, Helvetica, sans-serif';
         for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(...lo[k]); c.lineTo(...up[k]); c.stroke(); } path(up); c.stroke(); }
       for (const [r, i] of list) { const m = pt(r.x + r.w / 2, r.y + r.h / 2, z + WH), on = hi === i, fs = sc * (on ? .06 : .04); if (!on && fs < 9) continue; if (on && fs < 9) continue; c.font = `700 ${fs}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = fs * .28; c.strokeStyle = ink === '#fff' ? '#000' : '#fff'; c.strokeText(r.name, ...m); c.fillStyle = ink; c.fillText(r.name, ...m); } }); }
 
-const $ = s => document.querySelector(s); let L, ang = .6, hi = -1, drag = null, idle = 0;
-fetch('listing.json', { cache: 'no-store' }).then(r => r.json()).then(d => { L = d; for (const k of ['status', 'address', 'price', 'open', 'company', 'agent']) $('#' + k).textContent = L[k] || ''; document.title = L.address || 'Home tour';
-  $('#facts').replaceChildren(...[[L.beds, 'beds'], [L.baths, 'baths'], [L.sqft, 'sq ft']].filter(f => f[0]).map(([v, n]) => { const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = v; s.textContent = n; d.append(b, s); return d; }));
-  $('#openCard').hidden = !L.open; $('#roomsCard').hidden = !L.rooms.length; $('#agentCard').hidden = !(L.company || L.agent || L.phone); $('#price').hidden = !L.price;
-  if (L.phone) { $('#call').href = 'tel:' + L.phone.replace(/[^\d+]/g, ''); $('#call').textContent = 'Call ' + L.phone; } else $('#call').hidden = true; if (L.logo) { $('#logo').src = L.logo; $('#logo').hidden = false; }
-  $('#chips').replaceChildren(...L.rooms.map((r, i) => { const b = document.createElement('button'); b.textContent = r.name; b.setAttribute('aria-pressed', 'false'); b.onclick = () => pick(i, b); return b; })); requestAnimationFrame(loop); }).catch(() => { $('#address').textContent = 'This tour is not available right now.'; });
-function pick(i, b) { hi = i; document.querySelectorAll('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#say').textContent = `${L.rooms[i].name}, ${+L.rooms[i].floor === 2 ? 'second' : 'first'} floor.`; }
-const m = $('#m'), g = m.getContext('2d'); m.onpointerdown = e => { drag = e.clientX; idle = 1; }; addEventListener('pointermove', e => { if (drag !== null) { ang += (e.clientX - drag) * .01; drag = e.clientX; } }); addEventListener('pointerup', () => drag = null);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function loop() { requestAnimationFrame(loop); if (!idle && !calm) ang += .004; g.clearRect(0, 0, 1000, 640); plan3d(g, [20, 10, 980, 630], L.rooms, ang, hi, ['#e4572e', '#f2a541', '#2a9d8f', '#5b6ee1'], L.asp, '#16181d'); }
+/* what the projector paints on the front of the house: 100 px to a metre, 17 m by 9.6 m */
+const hx = x => (x + 6.2) * 100, hz = z => (9.6 - z) * 100, MAIN = [[-6, 0], [-6, 5.3], [-2.25, 9.12], [1.5, 5.3], [1.5, 0]], SIDE = [[5.5, 0], [5.5, 3.7], [8, 6.27], [10.5, 3.7], [10.5, 0]], WIN = [[-5, .12, 5, 2.6], [-3.05, 6.35, 1.6, 1.4]];
+const trace = (g, p) => { p.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo'](hx(x), hz(z))); g.closePath(); };
+function T(g, s, x, y, size, max, c, a = 1) { if (!s) return; g.save(); g.font = `900 ${size}px Gabarito, sans-serif`; const k = Math.min(1, max / g.measureText(s).width); g.translate(x, y + (1 - a) * 40); g.scale(k, k); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = g.shadowColor = c; g.shadowBlur = 26; g.fillText(s, 0, 0); g.restore(); }
+const WASH = ['#1a2fd0', '#0a6a57', '#b3261a', '#86146f'], HOT = ['#ffd23f', '#b8ffd9', '#ffe1b8', '#ffb3dd'];
+function paint(g, s, t, a, L, room) { g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, 1700, 960); g.save(); g.beginPath(); trace(g, MAIN); trace(g, SIDE); g.clip();
+  g.globalAlpha = .25 + .75 * a; g.fillStyle = WASH[s]; g.fillRect(0, 0, 1700, 960); g.globalAlpha = 1;
+  const sx = ((t * .1) % 1.7 - .35) * 1700, sh = g.createLinearGradient(sx - 300, 0, sx + 300, 0); sh.addColorStop(0, '#fff0'); sh.addColorStop(.5, '#ffffff40'); sh.addColorStop(1, '#fff0'); g.fillStyle = sh; g.fillRect(0, 0, 1700, 960);
+  const e1 = out3(a * 1.6), e2 = out3(a * 1.6 - .25), e3 = out3(a * 1.6 - .5), hot = HOT[s], up = (L.open || '').toUpperCase().split(' ');
+  const rows = [[(L.status || 'For sale').toUpperCase(), L.price, (L.address || '').toUpperCase()], ['INSIDE', [L.beds && L.beds + ' BEDS', L.baths && L.baths + ' BATHS'].filter(Boolean).join(' · '), L.sqft && L.sqft + ' SQ FT'], ["WHAT'S WHERE", room ? room.name.toUpperCase() : '', room ? (+room.floor === 2 ? 'SECOND FLOOR' : 'FIRST FLOOR') : ''], ['OPEN HOUSE', up[0], up.slice(1).join(' ')]][s];
+  T(g, rows[0], 395, 388, 56, 470, '#fff', e1); T(g, rows[1], 395, 522, 170, 690, hot, e2); T(g, rows[2], 395, 636, 62, 690, '#fff', e3);
+  T(g, (L.company || '').toUpperCase(), 1420, 520, 46, 330, hot, e2); T(g, L.phone, 1420, 640, 52, 440, '#fff', e3);
+  g.restore(); g.save(); g.lineJoin = 'round'; g.strokeStyle = g.shadowColor = hot; g.shadowBlur = 24; g.lineWidth = 9; g.setLineDash([e1 * 3400, 9000]); g.beginPath(); trace(g, MAIN.map(([x, z], i) => [x + (x < -2 ? .14 : x > -2.3 && x < -2.2 ? 0 : -.14), i == 2 ? z - .22 : z > 0 ? z - .07 : .03])); g.stroke(); g.setLineDash([]);
+  if (s === 2 && room) { const [x, z, w, h] = WIN[+room.floor === 2 ? 1 : 0]; g.lineWidth = 10 + 5 * Math.sin(t * 5); g.strokeRect(hx(x) - 14, hz(z + h) - 14, w * 100 + 28, h * 100 + 28); } g.restore(); }
+
+let L, ang = .6, hi = -1, drag = null, touched = 0, step = 0, since = 0, place, seen = true;
+const steps = all('.step'), dots = all('.dots i'), hero = $('hero'), set = (id, v) => { $(id).textContent = v || ''; };
+function setStep(n) { if (n === step) return; step = n; since = performance.now(); steps.forEach((e, i) => e.classList.toggle('now', i === n)); dots.forEach((e, i) => e.classList.toggle('on', i === n)); }
+function onScroll() { const r = hero.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight)); setStep(Math.min(3, Math.floor(p * 4))); document.body.classList.toggle('moved', scrollY > 30); }
+addEventListener('scroll', onScroll, { passive: true });
+new IntersectionObserver(e => seen = e[0].isIntersecting).observe(hero);
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { rootMargin: '0px 0px -8% 0px' }); all('.rise').forEach(e => io.observe(e));
+
+fetch('listing.json', { cache: 'no-store' }).then(r => r.json()).then(d => { L = d; document.title = (L.address || 'Home') + ' · tour';
+  set('status', L.status); set('address', L.address); set('price', L.price); set('statusLine', L.status ? '· ' + L.status : ''); set('word', (/\d+/.exec(L.address || '') || ['Hello'])[0]);
+  set('bedline', [L.beds && L.beds + ' beds', L.baths && L.baths + ' baths'].filter(Boolean).join(', ')); set('sqline', L.sqft ? L.sqft + ' square feet on ' + (new Set(L.rooms.map(r => r.floor)).size > 1 ? 'two floors.' : 'one floor.') : '');
+  const o = (L.open || '').split(' '); set('openline', L.open); set('openBig', o[0]); set('openRest', o.slice(1).join(' ') + (L.address ? ' at ' + L.address + '.' : '')); $('open').hidden = !L.open; if (!L.open) { steps[3].remove(); }
+  $('facts').replaceChildren(...[[L.beds, 'beds'], [L.baths, 'baths'], [L.sqft, 'sq ft']].filter(f => f[0]).map(([v, n]) => { const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = v; s.textContent = n; d.append(b, s); return d; }));
+  set('company', L.company); set('agent', L.agent); const tel = L.phone && 'tel:' + L.phone.replace(/[^\d+]/g, ''); if (tel) { $('call').href = tel; set('call', 'Call ' + L.phone); } else $('call').hidden = true; if (L.logo) { $('logo').src = L.logo; $('logo').hidden = false; }
+  $('chips').replaceChildren(...L.rooms.map((r, i) => { const b = document.createElement('button'); b.textContent = r.name; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { hi = i; touched = 1; all('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); set('say', `${r.name}, ${+r.floor === 2 ? 'second' : 'first'} floor.`); }; return b; }));
+  place = new Place($('pic'), { ay: .3 }); place.v = 'agents'; since = performance.now(); onScroll(); requestAnimationFrame(loop);
+}).catch(() => { set('address', 'This tour is not available right now.'); });
+
+const m = $('m'), mg = m.getContext('2d'); m.onpointerdown = e => { drag = e.clientX; touched = 1; }; addEventListener('pointermove', e => { if (drag !== null) { ang += (e.clientX - drag) * .01; drag = e.clientX; } }); addEventListener('pointerup', () => drag = null);
+let last = 0; function loop(now) { requestAnimationFrame(loop); if (now - last < 33) return; last = now; const t = still ? 3 : now / 1000;
+  if (seen && place) { const a = still ? 1 : clamp((now - since) / 900), room = L.rooms.length ? L.rooms[Math.floor(t / 2.2) % L.rooms.length] : null; paint(place.g, step, t, a, L, room); place.dim = .55; place.draw(); }
+  const r = m.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { if (!touched && !still) ang += .006; mg.clearRect(0, 0, 1200, 900); plan3d(mg, [30, 20, 1170, 880], L.rooms, ang, hi, ['#ffc531', '#ff7a59', '#5cffb0', '#8fa2ff'], L.asp, '#fff'); } }
 </script></body></html>
