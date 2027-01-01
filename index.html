@@ -15,7 +15,7 @@ button:active,.btn:active{transform:scale(.96)}.go{background:var(--sun);color:v
 .scene{position:relative;height:calc(100svh + 4*80svh)}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden;contain:paint;background:var(--blue);color:#fff}
 .word{position:absolute;inset:11svh 0 auto;text-align:center;font-size:min(46vw,50svh);letter-spacing:-.06em;line-height:.8;color:var(--yolk);white-space:nowrap}
-.pic{position:absolute;inset:0}.shot{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}.shot.ok{opacity:1}
+.pic{position:absolute;inset:0}.ground{display:none;position:absolute;inset:81.5svh 0 0;background:#0b1020}.shot{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}.shot.ok{opacity:1}
 .stage::after{content:"";position:absolute;inset:auto 0 0;height:46svh;background:linear-gradient(#0000,#070a1ccc 55%,#070a1cf2);pointer-events:none}
 .caps{position:absolute;z-index:3;left:max(18px,4vw);right:64px;bottom:max(22px,4svh);display:grid;align-items:end}
 .step{grid-area:1/1;display:grid;gap:8px;max-width:34rem;opacity:0;transform:translateY(18px);transition:opacity .22s ease-in,transform .22s ease-in;visibility:hidden}
@@ -38,13 +38,13 @@ button:active,.btn:active{transform:scale(.96)}.go{background:var(--sun);color:v
 .call{background:var(--pine);color:#fff}.call .big{color:var(--mint)}.who{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:26px 0}.who img{max-width:120px;max-height:76px;background:#fff;border-radius:14px;padding:8px}.who b{font:800 24px/1.1 Gabarito,sans-serif;display:block}
 .call .btn{font-size:22px;min-height:64px;padding:14px 30px}
 footer{background:var(--ink);color:#cfc8b6;text-align:center;padding:26px 18px calc(26px + env(safe-area-inset-bottom));font-size:15px}
-@media(min-width:900px){.word{font-size:min(30vw,62svh);inset:7svh 0 auto}.caps{bottom:5svh}.step{max-width:none}.step h1,.step h2{font-size:clamp(40px,4.4vw,64px)}.stage::after{height:34svh;background:linear-gradient(#0000,#070a1ce6 60%,#070a1cf7)}}
+@media(min-width:900px){.word{font-size:min(30vw,62svh);inset:7svh 0 auto}.pic{left:50%;right:auto;translate:-50%;width:min(100vw,82svh);-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}.ground{display:block}.caps{bottom:5svh}.step{max-width:none}.step h1,.step h2{font-size:clamp(40px,4.4vw,64px)}.stage::after{height:34svh;background:linear-gradient(#0000,#070a1ce6 60%,#070a1cf7)}}
 @media(prefers-reduced-motion:reduce){.rise,.step{transition:none}.rise{opacity:1;transform:none}}
 </style></head><body>
 <header class="top"><span class="tag" id="status">For sale</span><a class="btn go" id="callTop" href="#contact">Contact</a></header>
 <main>
 <section class="scene" id="hero" aria-label="The home">
- <div class="stage"><div class="word" id="word" aria-hidden="true"></div><div class="pic" id="pic"></div>
+ <div class="stage"><div class="word" id="word" aria-hidden="true"></div><div class="ground" aria-hidden="true"></div><div class="pic" id="pic"></div>
   <div class="caps">
    <div class="step now"><h1 id="address">&nbsp;</h1><p><b id="price"></b> <span id="statusLine"></span></p></div>
    <div class="step"><h2 id="bedline"></h2><p id="sqline"></p></div>
@@ -110,7 +110,9 @@ fetch('listing.json', { cache: 'no-store' }).then(r => r.json()).then(d => { L =
   $('facts').replaceChildren(...[[L.beds, 'beds'], [L.baths, 'baths'], [L.sqft, 'sq ft']].filter(f => f[0]).map(([v, n]) => { const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = v; s.textContent = n; d.append(b, s); return d; }));
   set('company', L.company); set('agent', L.agent); const tel = L.phone && 'tel:' + L.phone.replace(/[^\d+]/g, ''); if (tel) { $('call').href = tel; set('call', 'Call ' + L.phone); } else $('call').hidden = true; if (L.logo) { $('logo').src = L.logo; $('logo').hidden = false; }
   $('chips').replaceChildren(...L.rooms.map((r, i) => { const b = document.createElement('button'); b.textContent = r.name; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { hi = i; touched = 1; all('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); set('say', `${r.name}, ${+r.floor === 2 ? 'second' : 'first'} floor.`); }; return b; }));
-  place = new Place($('pic'), { ay: .3 }); place.v = 'agents'; since = performance.now(); onScroll(); requestAnimationFrame(loop);
+  place = new Place($('pic'), { view: 'tall' }); place.v = 'agents'; /* keep the gable in the middle, and the lawn at the same height on every screen */
+  place.crop = function (P) { const r = this.c.width / this.c.height, pr = P.m.w / P.m.h, w = Math.min(1, r / pr), h = w * pr / r; return [clamp(.437 - w / 2, 0, 1 - w), (1 - h) * .53, w, h]; };
+  since = performance.now(); onScroll(); requestAnimationFrame(loop);
 }).catch(() => { set('address', 'This tour is not available right now.'); });
 
 const m = $('m'), mg = m.getContext('2d'); m.onpointerdown = e => { drag = e.clientX; touched = 1; }; addEventListener('pointermove', e => { if (drag !== null) { ang += (e.clientX - drag) * .01; drag = e.clientX; } }); addEventListener('pointerup', () => drag = null);
