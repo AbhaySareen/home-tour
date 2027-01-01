@@ -66,7 +66,7 @@ footer{background:var(--ink);color:#cfc8b6;text-align:center;padding:26px 18px c
 <section class="band call" id="contact"><div class="wrap"><p class="kick rise">Contact</p><h2 class="big rise">Say hello</h2>
  <div class="who rise"><img id="logo" alt="" hidden><div><b id="company"></b><span id="agent"></span></div></div><a class="btn go rise" id="call">Call</a></div></section>
 </main>
-<footer>Sample listing for a demo. Not a real home or agent.</footer>
+<footer id="foot">The house picture is an illustration, not a photo of this home.</footer>
 <script src="light.js"></script>
 <script>
 const FONT = 'Gabarito, Arial, sans-serif';
@@ -103,8 +103,8 @@ addEventListener('scroll', onScroll, { passive: true });
 new IntersectionObserver(e => seen = e[0].isIntersecting).observe(hero);
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { rootMargin: '0px 0px -8% 0px' }); all('.rise').forEach(e => io.observe(e));
 
-fetch('listing.json', { cache: 'no-store' }).then(r => r.json()).then(d => { L = d; document.title = (L.address || 'Home') + ' · tour';
-  set('status', L.status); set('address', L.address); set('price', L.price); set('statusLine', L.status ? '· ' + L.status : ''); set('word', (/\d+/.exec(L.address || '') || ['Hello'])[0]);
+const slug = new URLSearchParams(location.search).get('h'); fetch(slug && /^[a-z0-9-]{1,60}$/.test(slug) ? `houses/${slug}.json` : 'listing.json', { cache: 'no-store' }).then(r => r.ok ? r : Promise.reject()).then(r => r.json()).then(d => { L = d; document.title = (L.address || 'Home') + ' · tour';
+  if (L.sample) set('foot', 'Sample listing for a demo. Not a real home or agent.'); set('status', L.status); set('address', L.address); set('price', L.price); set('statusLine', L.status ? '· ' + L.status : ''); set('word', (/\d+/.exec(L.address || '') || ['Hello'])[0]);
   set('bedline', [L.beds && L.beds + ' beds', L.baths && L.baths + ' baths'].filter(Boolean).join(', ')); set('sqline', L.sqft ? L.sqft + ' square feet on ' + (new Set(L.rooms.map(r => r.floor)).size > 1 ? 'two floors.' : 'one floor.') : '');
   const o = (L.open || '').split(' '); set('openline', L.open); set('openBig', o[0]); set('openRest', o.slice(1).join(' ') + (L.address ? ' at ' + L.address + '.' : '')); $('open').hidden = !L.open; if (!L.open) { steps[3].remove(); }
   $('facts').replaceChildren(...[[L.beds, 'beds'], [L.baths, 'baths'], [L.sqft, 'sq ft']].filter(f => f[0]).map(([v, n]) => { const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = v; s.textContent = n; d.append(b, s); return d; }));
