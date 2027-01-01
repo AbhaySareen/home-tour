@@ -91,7 +91,7 @@ function paint(g, s, t, a, L, room) { g.globalAlpha = 1; g.fillStyle = '#000'; g
   const e1 = out3(a * 1.6), e2 = out3(a * 1.6 - .25), e3 = out3(a * 1.6 - .5), hot = HOT[s], up = (L.open || '').toUpperCase().split(' ');
   const rows = [[(L.status || 'For sale').toUpperCase(), L.price, (L.address || '').toUpperCase()], ['INSIDE', [L.beds && L.beds + ' BEDS', L.baths && L.baths + ' BATHS'].filter(Boolean).join(' · '), L.sqft && L.sqft + ' SQ FT'], ["WHAT'S WHERE", room ? room.name.toUpperCase() : '', room ? (+room.floor === 2 ? 'SECOND FLOOR' : 'FIRST FLOOR') : ''], ['OPEN HOUSE', up[0], up.slice(1).join(' ')]][s];
   T(g, rows[0], 395, 388, 56, 470, '#fff', e1); T(g, rows[1], 395, 522, 170, 690, hot, e2); T(g, rows[2], 395, 636, 62, 690, '#fff', e3);
-  T(g, (L.company || '').toUpperCase(), 1420, 520, 46, 330, hot, e2); T(g, L.phone, 1420, 640, 52, 440, '#fff', e3);
+  T(g, (L.company || '').toUpperCase(), 1420, 552, 40, 250, hot, e2); T(g, L.phone, 1420, 640, 52, 370, '#fff', e3);
   g.restore(); g.save(); g.lineJoin = 'round'; g.strokeStyle = g.shadowColor = hot; g.shadowBlur = 24; g.lineWidth = 9; g.setLineDash([e1 * 3400, 9000]); g.beginPath(); trace(g, MAIN.map(([x, z], i) => [x + (x < -2 ? .14 : x > -2.3 && x < -2.2 ? 0 : -.14), i == 2 ? z - .22 : z > 0 ? z - .07 : .03])); g.stroke(); g.setLineDash([]);
   if (s === 2 && room) { const [x, z, w, h] = WIN[+room.floor === 2 ? 1 : 0]; g.lineWidth = 10 + 5 * Math.sin(t * 5); g.strokeRect(hx(x) - 14, hz(z + h) - 14, w * 100 + 28, h * 100 + 28); } g.restore(); }
 
